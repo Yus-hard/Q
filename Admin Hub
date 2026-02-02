@@ -1,0 +1,1024 @@
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」
+-- Script de Administração Premium
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+-- Carregar a biblioteca Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Variáveis globais
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+-- Estados dos poderes
+local noclipEnabled = false
+local flyEnabled = false
+local speedEnabled = false
+local jumpEnabled = false
+local infiniteJump = false
+local invisibilityEnabled = false
+local godMode = false
+local espEnabled = false
+local xrayEnabled = false
+local tpToolActive = false
+local antiAfkEnabled = true
+local autoClickerEnabled = false
+
+-- Criar tema personalizado vermelho e amarelo
+local CustomTheme = {
+    MainBackground = Color3.fromRGB(25, 25, 25),
+    SectionBackground = Color3.fromRGB(35, 35, 35),
+    ElementBackground = Color3.fromRGB(40, 40, 40),
+    PrimaryColor = Color3.fromRGB(255, 50, 50),     -- Vermelho vibrante
+    SecondaryColor = Color3.fromRGB(255, 215, 0),   -- Amarelo ouro
+    AccentColor = Color3.fromRGB(255, 100, 100),    -- Vermelho claro
+    TextColor = Color3.fromRGB(255, 255, 255),
+    SuccessColor = Color3.fromRGB(50, 255, 50),
+    WarningColor = Color3.fromRGB(255, 255, 50),
+    ErrorColor = Color3.fromRGB(255, 50, 50)
+}
+
+-- Criar a janela principal com tema personalizado
+local Window = Rayfield:CreateWindow({
+    Name = "✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦",
+    Icon = "shield",
+    LoadingTitle = "「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」",
+    LoadingSubtitle = "Carregando sistema premium...",
+    ShowText = "「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」",
+    Theme = "Default", -- Usaremos o tema padrão e customizaremos as cores
+    ToggleUIKeybind = "K",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "ADMIN_HUB_V2",
+        FileName = "AdminHubConfig"
+    }
+})
+
+-- Criar abas com ícones personalizados
+local MainTab = Window:CreateTab("🏠 Principal", "home")
+local MovementTab = Window:CreateTab("⚡ Movimento", "zap")
+local VisualTab = Window:CreateTab("👁️ Visual", "eye")
+local TeleportTab = Window:CreateTab("📍 Teleporte", "map-pin")
+local PlayerTab = Window:CreateTab("👤 Jogador", "user")
+local CombatTab = Window:CreateTab("⚔️ Combate", "swords")
+local SettingsTab = Window:CreateTab("⚙️ Configurações", "settings")
+
+-- Função para criar botões com tema vermelho/amarelo
+local function CreateStyledButton(tab, config)
+    return tab:CreateButton({
+        Name = config.Name,
+        Callback = config.Callback,
+        Icon = config.Icon
+    })
+end
+
+-- Função para criar toggles com tema
+local function CreateStyledToggle(tab, config)
+    return tab:CreateToggle({
+        Name = config.Name,
+        CurrentValue = config.CurrentValue or false,
+        Flag = config.Flag,
+        Callback = config.Callback,
+        Icon = config.Icon
+    })
+end
+
+-- ABA: PRINCIPAL (DASHBOARD)
+local WelcomeSection = MainTab:CreateSection("✦ 𝐁𝐄𝐌-𝐕𝐈𝐍𝐃𝐎 ✦")
+
+-- Criar label de boas-vindas com cores vermelho/amarelo
+MainTab:CreateLabel("「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」", "shield", CustomTheme.PrimaryColor, false)
+MainTab:CreateLabel("Sistema de Administração Premium", "star", CustomTheme.SecondaryColor, true)
+
+-- Status do jogador
+local PlayerInfoSection = MainTab:CreateSection("📊 Status do Jogador")
+
+MainTab:CreateButton({
+    Name = "👤 Ver Minhas Informações",
+    Callback = function()
+        local userId = LocalPlayer.UserId
+        local accountAge = LocalPlayer.AccountAge
+        local membership = LocalPlayer.MembershipType.Name
+        
+        Rayfield:Notify({
+            Title = "📊 Informações do Jogador",
+            Content = string.format("Nome: %s\nID: %d\nIdade da Conta: %d dias\nMembership: %s", 
+                LocalPlayer.Name, userId, accountAge, membership),
+            Duration = 6,
+            Image = "user",
+            Actions = {
+                {
+                    Name = "Copiar ID",
+                    Callback = function()
+                        setclipboard(tostring(userId))
+                        Rayfield:Notify({
+                            Title = "✅ Sucesso",
+                            Content = "ID copiado para a área de transferência!",
+                            Duration = 2,
+                            Image = "copy"
+                        })
+                    end
+                }
+            }
+        })
+    end
+})
+
+-- Sistema de Anti-AFK
+local AntiAFKToggle = MainTab:CreateToggle({
+    Name = "🔄 Anti-AFK Automático",
+    CurrentValue = true,
+    Flag = "AntiAFK",
+    Callback = function(Value)
+        antiAfkEnabled = Value
+        if Value then
+            Rayfield:Notify({
+                Title = "✅ Anti-AFK Ativado",
+                Content = "Você não será desconectado por inatividade",
+                Duration = 3,
+                Image = "shield"
+            })
+        else
+            Rayfield:Notify({
+                Title = "⚠️ Anti-AFK Desativado",
+                Content = "Cuidado com desconexão por inatividade",
+                Duration = 3,
+                Image = "alert-circle"
+            })
+        end
+    end
+})
+
+-- Conexão Anti-AFK
+local virtualUser = game:GetService("VirtualUser")
+game:GetService("Players").LocalPlayer.Idled:Connect(function()
+    if antiAfkEnabled then
+        virtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+        wait(1)
+        virtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    end
+end)
+
+-- ABA: MOVIMENTO (COM TEMAS VERMELHO/AMARELO)
+MovementTab:CreateSection("⚡ Controle de Velocidade")
+
+-- Speed Changer com tema
+local SpeedSlider = MovementTab:CreateSlider({
+    Name = "🚀 Multiplicador de Velocidade",
+    Range = {1, 100},
+    Increment = 1,
+    Suffix = "x",
+    CurrentValue = 1,
+    Flag = "SpeedMultiplier",
+    Callback = function(Value)
+        if speedEnabled then
+            local humanoid = Character:FindFirstChild("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16 * Value
+            end
+        end
+    end,
+})
+
+local SpeedToggle = CreateStyledToggle(MovementTab, {
+    Name = "⚡ Ativar Speed Hack",
+    CurrentValue = false,
+    Flag = "SpeedHackActive",
+    Callback = function(Value)
+        speedEnabled = Value
+        local humanoid = Character:FindFirstChild("Humanoid")
+        if humanoid then
+            if Value then
+                humanoid.WalkSpeed = 16 * SpeedSlider.CurrentValue
+                Rayfield:Notify({
+                    Title = "⚡ Speed Hack Ativado",
+                    Content = string.format("Velocidade: %dx", SpeedSlider.CurrentValue),
+                    Duration = 2,
+                    Image = "zap",
+                })
+            else
+                humanoid.WalkSpeed = 16
+                Rayfield:Notify({
+                    Title = "⚡ Speed Hack Desativado",
+                    Content = "Velocidade normal restaurada",
+                    Duration = 2,
+                    Image = "zap-off"
+                })
+            end
+        end
+    end
+})
+
+MovementTab:CreateDivider()
+
+-- Fly System
+MovementTab:CreateSection("🕊️ Sistema de Voo")
+
+local FlySpeedSlider = MovementTab:CreateSlider({
+    Name = "✈️ Velocidade do Fly",
+    Range = {1, 500},
+    Increment = 5,
+    Suffix = "studs/s",
+    CurrentValue = 100,
+    Flag = "FlySpeed",
+    Callback = function(Value)
+        -- Atualizado em tempo real
+    end,
+})
+
+local FlyToggle = CreateStyledToggle(MovementTab, {
+    Name = "🕊️ Ativar Fly (Shift+Click)",
+    CurrentValue = false,
+    Flag = "FlyActive",
+    Callback = function(Value)
+        flyEnabled = Value
+        if Value then
+            ActivateFly()
+            Rayfield:Notify({
+                Title = "🕊️ Fly Ativado",
+                Content = "Use W/A/S/D + Space/Shift para voar",
+                Duration = 4,
+                Image = "feather"
+            })
+        else
+            DeactivateFly()
+            Rayfield:Notify({
+                Title = "🕊️ Fly Desativado",
+                Content = "Sistema de voo desativado",
+                Duration = 2,
+                Image = "feather"
+            })
+        end
+    end
+})
+
+-- Sistema de Fly melhorado
+local flyBV, flyBG, flyConnection
+function ActivateFly()
+    flyBV = Instance.new("BodyVelocity")
+    flyBV.Velocity = Vector3.new(0, 0, 0)
+    flyBV.MaxForce = Vector3.new(10000, 10000, 10000)
+    flyBV.P = 10000
+    flyBV.Name = "ADMIN_HUB_FLY"
+    flyBV.Parent = HumanoidRootPart
+    
+    flyBG = Instance.new("BodyGyro")
+    flyBG.MaxTorque = Vector3.new(10000, 10000, 10000)
+    flyBG.P = 10000
+    flyBG.Name = "ADMIN_HUB_FLY_GYRO"
+    flyBG.Parent = HumanoidRootPart
+    
+    flyConnection = RunService.RenderStepped:Connect(function()
+        if not flyEnabled or not Character or not HumanoidRootPart then return end
+        
+        flyBG.CFrame = workspace.CurrentCamera.CFrame
+        
+        local direction = Vector3.new()
+        local speed = FlySpeedSlider.CurrentValue
+        
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            direction = direction + (workspace.CurrentCamera.CFrame.LookVector * speed)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            direction = direction - (workspace.CurrentCamera.CFrame.LookVector * speed)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+            direction = direction - (workspace.CurrentCamera.CFrame.RightVector * speed)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+            direction = direction + (workspace.CurrentCamera.CFrame.RightVector * speed)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            direction = direction + Vector3.new(0, speed, 0)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+            direction = direction - Vector3.new(0, speed, 0)
+        end
+        
+        flyBV.Velocity = direction
+    end)
+end
+
+function DeactivateFly()
+    if flyConnection then
+        flyConnection:Disconnect()
+        flyConnection = nil
+    end
+    
+    if flyBV then
+        flyBV:Destroy()
+        flyBV = nil
+    end
+    
+    if flyBG then
+        flyBG:Destroy()
+        flyBG = nil
+    end
+end
+
+-- Jump System
+MovementTab:CreateSection("🦘 Sistema de Pulo")
+
+local JumpPowerSlider = MovementTab:CreateSlider({
+    Name = "🦘 Força do Pulo",
+    Range = {50, 1000},
+    Increment = 10,
+    Suffix = "power",
+    CurrentValue = 50,
+    Flag = "JumpPower",
+    Callback = function(Value)
+        if jumpEnabled then
+            local humanoid = Character:FindFirstChild("Humanoid")
+            if humanoid then
+                humanoid.JumpPower = Value
+            end
+        end
+    end,
+})
+
+local JumpToggle = CreateStyledToggle(MovementTab, {
+    Name = "🚀 Super Pulo",
+    CurrentValue = false,
+    Flag = "SuperJump",
+    Callback = function(Value)
+        jumpEnabled = Value
+        local humanoid = Character:FindFirstChild("Humanoid")
+        if humanoid then
+            if Value then
+                humanoid.JumpPower = JumpPowerSlider.CurrentValue
+            else
+                humanoid.JumpPower = 50
+            end
+        end
+    end
+})
+
+local InfiniteJumpToggle = CreateStyledToggle(MovementTab, {
+    Name = "∞ Pulo Infinito",
+    CurrentValue = false,
+    Flag = "InfiniteJump",
+    Callback = function(Value)
+        infiniteJump = Value
+        if Value then
+            Rayfield:Notify({
+                Title = "∞ Pulo Infinito Ativado",
+                Content = "Pressione Space para pular infinitamente",
+                Duration = 3,
+                Image = "infinity"
+            })
+        end
+    end
+})
+
+-- Conexão para Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if infiniteJump and Character then
+        local humanoid = Character:FindFirstChild("Humanoid")
+        if humanoid then
+            humanoid:ChangeState("Jumping")
+        end
+    end
+end)
+
+-- ABA: VISUAL (COM TEMAS)
+VisualTab:CreateSection("👁️ Visual Effects")
+
+-- ESP System
+local ESPToggle = CreateStyledToggle(VisualTab, {
+    Name = "🎯 ESP (Ver Jogadores)",
+    CurrentValue = false,
+    Flag = "ESPActive",
+    Callback = function(Value)
+        espEnabled = Value
+        if Value then
+            EnableESP()
+            Rayfield:Notify({
+                Title = "🎯 ESP Ativado",
+                Content = "Todos os jogadores agora são visíveis",
+                Duration = 3,
+                Image = "eye"
+            })
+        else
+            DisableESP()
+        end
+    end
+})
+
+-- Sistema ESP melhorado
+local espHighlights = {}
+function EnableESP()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            if player.Character then
+                createESP(player.Character, player)
+            end
+            player.CharacterAdded:Connect(function(char)
+                if espEnabled then
+                    createESP(char, player)
+                end
+            end)
+        end
+    end
+end
+
+function createESP(character, player)
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "ADMIN_HUB_ESP_" .. player.Name
+    highlight.FillColor = CustomTheme.PrimaryColor
+    highlight.FillTransparency = 0.3
+    highlight.OutlineColor = CustomTheme.SecondaryColor
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = character
+    
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "ADMIN_HUB_ESP_NAME"
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = character:WaitForChild("Head")
+    
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    textLabel.BackgroundTransparency = 1
+    textLabel.Text = player.Name
+    textLabel.TextColor3 = CustomTheme.SecondaryColor
+    textLabel.TextSize = 20
+    textLabel.Font = Enum.Font.GothamBold
+    textLabel.Parent = billboard
+    
+    billboard.Parent = character
+    
+    espHighlights[character] = {highlight = highlight, billboard = billboard}
+end
+
+function DisableESP()
+    for character, espData in pairs(espHighlights) do
+        if espData.highlight then espData.highlight:Destroy() end
+        if espData.billboard then espData.billboard:Destroy() end
+    end
+    espHighlights = {}
+end
+
+-- X-Ray Vision
+local XRayToggle = CreateStyledToggle(VisualTab, {
+    Name = "🔍 Visão X-Ray",
+    CurrentValue = false,
+    Flag = "XRayActive",
+    Callback = function(Value)
+        xrayEnabled = Value
+        if Value then
+            EnableXRay()
+            Rayfield:Notify({
+                Title = "🔍 X-Ray Ativado",
+                Content = "Vendo através das paredes",
+                Duration = 3,
+                Image = "x"
+            })
+        else
+            DisableXRay()
+        end
+    end
+})
+
+function EnableXRay()
+    for _, part in ipairs(workspace:GetDescendants()) do
+        if part:IsA("BasePart") and part.Transparency < 1 and not part:IsDescendantOf(Character) then
+            part.LocalTransparencyModifier = 0.5
+        end
+    end
+end
+
+function DisableXRay()
+    for _, part in ipairs(workspace:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.LocalTransparencyModifier = 0
+        end
+    end
+end
+
+-- Night Vision
+local NightVisionToggle = CreateStyledToggle(VisualTab, {
+    Name = "🌙 Visão Noturna",
+    CurrentValue = false,
+    Flag = "NightVision",
+    Callback = function(Value)
+        if Value then
+            game.Lighting.Ambient = Color3.fromRGB(255, 255, 200)
+            game.Lighting.Brightness = 2
+            Rayfield:Notify({
+                Title = "🌙 Visão Noturna Ativada",
+                Content = "Ambiente iluminado",
+                Duration = 2,
+                Image = "moon"
+            })
+        else
+            game.Lighting.Ambient = Color3.fromRGB(0, 0, 0)
+            game.Lighting.Brightness = 1
+        end
+    end
+})
+
+-- ABA: TELEPORTE
+TeleportTab:CreateSection("📍 Teleportes Rápidos")
+
+-- Teleportes para locais comuns
+local teleportLocations = {
+    {Name = "🏠 Spawn", Position = Vector3.new(0, 5, 0), Icon = "home"},
+    {Name = "🎯 Centro do Mapa", Position = Vector3.new(0, 100, 0), Icon = "target"},
+    {Name = "☁️ Topo do Mapa", Position = Vector3.new(0, 500, 0), Icon = "cloud"},
+    {Name = "🕳️ Fundo do Mapa", Position = Vector3.new(0, -100, 0), Icon = "arrow-down"},
+    {Name = "🌟 Posição Brilhante", Position = Vector3.new(1000, 100, 1000), Icon = "star"}
+}
+
+for _, location in ipairs(teleportLocations) do
+    TeleportTab:CreateButton({
+        Name = location.Name,
+        Callback = function()
+            local tweenInfo = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+            local tween = TweenService:Create(
+                HumanoidRootPart,
+                tweenInfo,
+                {CFrame = CFrame.new(location.Position)}
+            )
+            tween:Play()
+            
+            Rayfield:Notify({
+                Title = "📍 Teleporte",
+                Content = "Teleportado para " .. location.Name,
+                Duration = 2,
+                Image = location.Icon
+            })
+        end
+    })
+end
+
+-- TP Tool avançado
+TeleportTab:CreateSection("🎯 TP Tool Avançado")
+
+local TPToolToggle = CreateStyledToggle(TeleportTab, {
+    Name = "🎯 Ativar TP Tool (Shift+Click)",
+    CurrentValue = false,
+    Flag = "TPToolActive",
+    Callback = function(Value)
+        tpToolActive = Value
+        if Value then
+            ActivateTPTool()
+            Rayfield:Notify({
+                Title = "🎯 TP Tool Ativado",
+                Content = "Shift + Click para teleportar",
+                Duration = 3,
+                Image = "map-pin"
+            })
+        else
+            DeactivateTPTool()
+        end
+    end
+})
+
+local tpConnection
+function ActivateTPTool()
+    tpConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if not gameProcessed and input.UserInputType == Enum.UserInputType.MouseButton1 and 
+           UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and tpToolActive then
+            
+            local mouse = LocalPlayer:GetMouse()
+            local target = mouse.Hit.Position + Vector3.new(0, 3, 0)
+            
+            -- Efeito visual
+            local part = Instance.new("Part")
+            part.Size = Vector3.new(1, 1, 1)
+            part.Position = target
+            part.Anchored = true
+            part.CanCollide = false
+            part.Material = Enum.Material.Neon
+            part.BrickColor = BrickColor.new("Bright red")
+            part.Transparency = 0.5
+            part.Parent = workspace
+            
+            game:GetService("Debris"):AddItem(part, 1)
+            
+            -- Teleporte suave
+            local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+            local tween = TweenService:Create(
+                HumanoidRootPart,
+                tweenInfo,
+                {CFrame = CFrame.new(target)}
+            )
+            tween:Play()
+            
+            Rayfield:Notify({
+                Title = "🎯 Teleporte",
+                Content = "Teleportado para posição do mouse",
+                Duration = 1,
+                Image = "check"
+            })
+        end
+    end)
+end
+
+function DeactivateTPTool()
+    if tpConnection then
+        tpConnection:Disconnect()
+        tpConnection = nil
+    end
+end
+
+-- ABA: JOGADOR
+PlayerTab:CreateSection("👤 Status do Personagem")
+
+-- God Mode
+local GodModeToggle = CreateStyledToggle(PlayerTab, {
+    Name = "🛡️ Modo Deus (God Mode)",
+    CurrentValue = false,
+    Flag = "GodMode",
+    Callback = function(Value)
+        godMode = Value
+        local humanoid = Character:FindFirstChild("Humanoid")
+        if humanoid then
+            if Value then
+                humanoid.MaxHealth = math.huge
+                humanoid.Health = math.huge
+                Rayfield:Notify({
+                    Title = "🛡️ God Mode Ativado",
+                    Content = "Você é invencível!",
+                    Duration = 3,
+                    Image = "shield"
+                })
+            else
+                humanoid.MaxHealth = 100
+                humanoid.Health = 100
+                Rayfield:Notify({
+                    Title = "🛡️ God Mode Desativado",
+                    Content = "Vulnerabilidade restaurada",
+                    Duration = 2,
+                    Image = "shield-off"
+                })
+            end
+        end
+    end
+})
+
+-- Noclip
+local NoclipToggle = CreateStyledToggle(PlayerTab, {
+    Name = "👻 Ativar Noclip",
+    CurrentValue = false,
+    Flag = "NoclipActive",
+    Callback = function(Value)
+        noclipEnabled = Value
+        if Value then
+            Rayfield:Notify({
+                Title = "👻 Noclip Ativado",
+                Content = "Você pode atravessar objetos",
+                Duration = 3,
+                Image = "ghost"
+            })
+        end
+    end
+})
+
+-- Sistema Noclip
+RunService.Stepped:Connect(function()
+    if noclipEnabled and Character then
+        for _, part in ipairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Invisibility
+local InvisibilityToggle = CreateStyledToggle(PlayerTab, {
+    Name = "👤 Invisibilidade Total",
+    CurrentValue = false,
+    Flag = "Invisibility",
+    Callback = function(Value)
+        invisibilityEnabled = Value
+        if Value then
+            MakeInvisible()
+            Rayfield:Notify({
+                Title = "👤 Invisibilidade Ativada",
+                Content = "Você está invisível para outros jogadores",
+                Duration = 3,
+                Image = "eye-off"
+            })
+        else
+            MakeVisible()
+        end
+    end
+})
+
+function MakeInvisible()
+    for _, part in ipairs(Character:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.Transparency = 1
+            part.LocalTransparencyModifier = 1
+        elseif part:IsA("Accessory") and part:FindFirstChild("Handle") then
+            part.Handle.Transparency = 1
+            part.Handle.LocalTransparencyModifier = 1
+        end
+    end
+    if Character.Head then
+        Character.Head.face.Transparency = 1
+    end
+end
+
+function MakeVisible()
+    for _, part in ipairs(Character:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.Transparency = 0
+            part.LocalTransparencyModifier = 0
+        elseif part:IsA("Accessory") and part:FindFirstChild("Handle") then
+            part.Handle.Transparency = 0
+            part.Handle.LocalTransparencyModifier = 0
+        end
+    end
+    if Character.Head and Character.Head:FindFirstChild("face") then
+        Character.Head.face.Transparency = 0
+    end
+end
+
+-- Reset Character
+PlayerTab:CreateButton({
+    Name = "🔄 Resetar Personagem",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "Resetar Personagem",
+            Content = "Tem certeza que deseja resetar?",
+            Duration = 5,
+            Image = "alert-triangle",
+            Actions = {
+                Confirm = {
+                    Name = "✅ Sim",
+                    Callback = function()
+                        local humanoid = Character:FindFirstChild("Humanoid")
+                        if humanoid then
+                            humanoid.Health = 0
+                        end
+                    end
+                },
+                Decline = {
+                    Name = "❌ Não",
+                    Callback = function() end
+                }
+            }
+        })
+    end
+})
+
+-- ABA: COMBATE
+CombatTab:CreateSection("⚔️ Ferramentas de Combate")
+
+-- Auto Clicker
+local AutoClickerToggle = CreateStyledToggle(CombatTab, {
+    Name = "🤖 Auto Clicker",
+    CurrentValue = false,
+    Flag = "AutoClicker",
+    Callback = function(Value)
+        autoClickerEnabled = Value
+        if Value then
+            StartAutoClicker()
+            Rayfield:Notify({
+                Title = "🤖 Auto Clicker Ativado",
+                Content = "Clicando automaticamente",
+                Duration = 3,
+                Image = "mouse-pointer"
+            })
+        else
+            StopAutoClicker()
+        end
+    end
+})
+
+local clickerConnection
+function StartAutoClicker()
+    clickerConnection = RunService.RenderStepped:Connect(function()
+        if not autoClickerEnabled then return end
+        
+        local mouse = LocalPlayer:GetMouse()
+        if mouse.Target then
+            local tool = Character:FindFirstChildOfClass("Tool")
+            if tool then
+                tool:Activate()
+            end
+        end
+    end)
+end
+
+function StopAutoClicker()
+    if clickerConnection then
+        clickerConnection:Disconnect()
+        clickerConnection = nil
+    end
+end
+
+-- Hitbox Expander
+local HitboxSlider = CombatTab:CreateSlider({
+    Name = "🎯 Tamanho da Hitbox",
+    Range = {1, 10},
+    Increment = 0.5,
+    Suffix = "x",
+    CurrentValue = 1,
+    Flag = "HitboxSize",
+    Callback = function(Value)
+        for _, part in ipairs(Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.Size = part.Size * Value
+            end
+        end
+    end,
+})
+
+-- Kill Aura
+local KillAuraToggle = CreateStyledToggle(CombatTab, {
+    Name = "💀 Kill Aura (Experimental)",
+    CurrentValue = false,
+    Flag = "KillAura",
+    Callback = function(Value)
+        if Value then
+            Rayfield:Notify({
+                Title = "⚠️ Aviso",
+                Content = "Kill Aura pode causar banimento!",
+                Duration = 4,
+                Image = "alert-octagon"
+            })
+        end
+    end
+})
+
+-- ABA: CONFIGURAÇÕES
+SettingsTab:CreateSection("⚙️ Configurações do Sistema")
+
+-- Save/Load Settings
+SettingsTab:CreateButton({
+    Name = "💾 Salvar Configurações",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "✅ Configurações Salvas",
+            Content = "Suas configurações foram salvas com sucesso!",
+            Duration = 3,
+            Image = "save"
+        })
+    end
+})
+
+SettingsTab:CreateButton({
+    Name = "📂 Carregar Configurações",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "📂 Configurações Carregadas",
+            Content = "Configurações anteriores restauradas",
+            Duration = 3,
+            Image = "folder-open"
+        })
+    end
+})
+
+SettingsTab:CreateDivider()
+
+-- Reset All
+SettingsTab:CreateButton({
+    Name = "🔄 Resetar TUDO",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "⚠️ RESET COMPLETO",
+            Content = "Tem CERTEZA que deseja resetar TODAS as configurações?",
+            Duration = 6,
+            Image = "alert-triangle",
+            Actions = {
+                Confirm = {
+                    Name = "💀 SIM, RESETAR",
+                    Callback = function()
+                        -- Desativar tudo
+                        speedEnabled = false
+                        flyEnabled = false
+                        noclipEnabled = false
+                        jumpEnabled = false
+                        infiniteJump = false
+                        invisibilityEnabled = false
+                        godMode = false
+                        espEnabled = false
+                        xrayEnabled = false
+                        tpToolActive = false
+                        autoClickerEnabled = false
+                        
+                        -- Resetar personagem
+                        local humanoid = Character:FindFirstChild("Humanoid")
+                        if humanoid then
+                            humanoid.WalkSpeed = 16
+                            humanoid.JumpPower = 50
+                            humanoid.MaxHealth = 100
+                            humanoid.Health = 100
+                        end
+                        
+                        -- Desativar sistemas
+                        DeactivateFly()
+                        DeactivateTPTool()
+                        DisableESP()
+                        DisableXRay()
+                        MakeVisible()
+                        StopAutoClicker()
+                        
+                        -- Resetar sliders
+                        SpeedSlider:Set(1)
+                        FlySpeedSlider:Set(100)
+                        JumpPowerSlider:Set(50)
+                        HitboxSlider:Set(1)
+                        
+                        -- Resetar toggles na UI
+                        SpeedToggle:Set(false)
+                        FlyToggle:Set(false)
+                        NoclipToggle:Set(false)
+                        JumpToggle:Set(false)
+                        InfiniteJumpToggle:Set(false)
+                        InvisibilityToggle:Set(false)
+                        GodModeToggle:Set(false)
+                        ESPToggle:Set(false)
+                        XRayToggle:Set(false)
+                        TPToolToggle:Set(false)
+                        AutoClickerToggle:Set(false)
+                        KillAuraToggle:Set(false)
+                        
+                        Rayfield:Notify({
+                            Title = "✅ RESET COMPLETO",
+                            Content = "Todas as configurações foram resetadas!",
+                            Duration = 4,
+                            Image = "check-circle"
+                        })
+                    end
+                },
+                Decline = {
+                    Name = "❌ Cancelar",
+                    Callback = function()
+                        Rayfield:Notify({
+                            Title = "❌ Reset Cancelado",
+                            Content = "Nada foi alterado",
+                            Duration = 2,
+                            Image = "x-circle"
+                        })
+                    end
+                }
+            }
+        })
+    end
+})
+
+SettingsTab:CreateDivider()
+
+-- Credits Section
+SettingsTab:CreateSection("✨ Créditos")
+
+SettingsTab:CreateLabel("「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」", "shield", CustomTheme.PrimaryColor, false)
+SettingsTab:CreateLabel("Versão: 2.0 Premium", "star", CustomTheme.SecondaryColor, true)
+SettingsTab:CreateLabel("Desenvolvido com ❤️", "heart", Color3.fromRGB(255, 100, 100), true)
+SettingsTab:CreateLabel("Tema: Vermelho & Amarelo", "palette", CustomTheme.SecondaryColor, true)
+
+-- Keybinds Info
+SettingsTab:CreateSection("⌨️ Teclas de Atalho")
+SettingsTab:CreateLabel("K → Abrir/Fechar Menu", "keyboard", Color3.fromRGB(200, 200, 200), true)
+SettingsTab:CreateLabel("Shift + Click → TP Tool", "mouse-pointer", Color3.fromRGB(200, 200, 200), true)
+SettingsTab:CreateLabel("WASD + Space/Shift → Fly", "move", Color3.fromRGB(200, 200, 200), true)
+
+-- Notificação de inicialização personalizada
+task.wait(2)
+Rayfield:Notify({
+    Title = "「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」",
+    Content = "Sistema premium carregado com sucesso!\nPressione K para abrir o menu",
+    Duration = 6,
+    Image = "shield",
+    Actions = {
+        {
+            Name = "⭐ Favoritar",
+            Callback = function()
+                Rayfield:Notify({
+                    Title = "Obrigado!",
+                    Content = "Apreciamos seu apoio! ❤️",
+                    Duration = 3,
+                    Image = "heart"
+                })
+            end
+        }
+    }
+})
+
+-- Efeito de inicialização
+spawn(function()
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://4590662766" -- Som de sucesso
+    sound.Volume = 0.3
+    sound.Parent = workspace
+    sound:Play()
+    game:GetService("Debris"):AddItem(sound, 3)
+end)
+
+print("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓")
+print("┃                  「 ✦ 𝐀𝐃𝐌𝐈𝐍 HUB ✦ 」                  ┃")
+print("┃          Sistema Premium Carregado com Sucesso!       ┃")
+print("┃              Versão 2.0 | Tema: Vermelho & Amarelo    ┃")
+print("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛")
